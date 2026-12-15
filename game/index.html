@@ -21,12 +21,35 @@
     margin: 10px 0 12px;
   }
   .pill {
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
-    border-radius: 999px; padding: 7px 16px; font-size: 15px; font-weight: 600;
+    background: rgba(10,22,40,.55); border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px; padding: 9px 18px; font-size: 16px; font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.25);
   }
-  .pill b { color: #ffd166; }
-  #remaining b { color: #7bf1a8; font-size: 18px; }
+  .pill b { color: #ffd166; font-variant-numeric: tabular-nums; }
+  #remaining { border-color: rgba(123,241,168,.65); background: rgba(16,60,42,.55); }
+  #remaining b { color: #7bf1a8; font-size: 21px; }
+  .pill.pop { animation: pillPop .38s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pillPop { 0%{transform:scale(1)} 40%{transform:scale(1.14)} 100%{transform:scale(1)} }
+  #progressWrap { width: min(1134px, 96vw); margin: 0 auto 12px; }
+  #progressTrack {
+    height: 12px; border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+  }
+  #progressFill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #06d6a0, #7bf1a8, #ffd166);
+    transition: width .55s cubic-bezier(.2,1.2,.3,1);
+  }
+  #dots { text-align: center; font-size: 15px; letter-spacing: 5px; margin-top: 5px; color: rgba(255,255,255,.35); }
+  #dots .on { color: #ffd166; text-shadow: 0 0 8px rgba(255,209,102,.8); }
   #board { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  #board.enter { animation: boardIn .5s cubic-bezier(.2,1.1,.3,1); }
+  @keyframes boardIn { from{opacity:0; transform:translateY(16px) scale(.985)} to{opacity:1; transform:none} }
+  #board.shake { animation: boardShake .32s ease-out; }
+  @keyframes boardShake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+    45%{transform:translateX(4px)} 70%{transform:translateX(-2px)} 88%{transform:translateX(1px)}
+  }
   .panel { text-align: center; }
   .panel .cap { font-size: 13px; letter-spacing: 2px; color: #a9c2dd; margin-bottom: 6px; font-weight: 700; }
   canvas {
@@ -37,17 +60,27 @@
   canvas.active { border-color: #ffd166; }
   #controls { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
   button {
-    font: inherit; font-weight: 700; font-size: 15px; color: #16263f;
+    font: inherit; font-weight: 800; font-size: 16px; color: #16263f;
     background: linear-gradient(#ffe29a, #ffd166); border: 0; border-radius: 999px;
-    padding: 10px 22px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    padding: 12px 26px; min-height: 48px; cursor: pointer;
+    box-shadow: 0 5px 0 #c99327, 0 10px 18px rgba(0,0,0,.35);
+    transition: transform .08s ease, filter .12s ease, box-shadow .08s ease;
   }
-  button:hover { filter: brightness(1.06); }
+  button:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  button:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 #c99327, 0 5px 10px rgba(0,0,0,.3); }
+  button:focus-visible { outline: 3px solid #7bf1a8; outline-offset: 3px; }
   button.secondary { background: rgba(255,255,255,.14); color: #eef4fb; border: 1px solid rgba(255,255,255,.3); }
   button:disabled { opacity: .45; cursor: default; }
   #levels { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
   #levels button { padding: 7px 16px; font-size: 14px; }
   #levels button.current { outline: 3px solid #7bf1a8; }
-  #message { min-height: 26px; margin-top: 12px; font-size: 17px; font-weight: 600; color: #ffd166; text-align: center; }
+  #message { min-height: 28px; margin-top: 12px; font-size: 18px; font-weight: 700; color: #ffd166; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  #message.pop { animation: msgPop .4s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes msgPop { 0%{transform:scale(.92); opacity:.4} 55%{transform:scale(1.06)} 100%{transform:scale(1); opacity:1} }
+  @media (prefers-reduced-motion: reduce) {
+    #board.enter, #board.shake, .pill.pop, #message.pop { animation: none; }
+    #progressFill, button { transition: none; }
+  }
   #help { margin-top: 6px; color: #8fa9c6; font-size: 13px; text-align: center; max-width: 900px; line-height: 1.55; }
   kbd { background: rgba(255,255,255,.14); border-radius: 4px; padding: 1px 6px; font-family: inherit; }
   #overlay {
@@ -55,6 +88,10 @@
     display: none; align-items: center; justify-content: center; z-index: 5;
   }
   #overlay.show { display: flex; }
+  #overlay.show .card { animation: cardIn .45s cubic-bezier(.2,1.5,.35,1); }
+  @keyframes cardIn { from{opacity:0; transform:translateY(26px) scale(.92)} to{opacity:1; transform:none} }
+  .stars { animation: starGlow 1.2s ease-in-out infinite alternate; }
+  @keyframes starGlow { from{text-shadow:0 0 4px rgba(255,209,102,.4)} to{text-shadow:0 0 18px rgba(255,209,102,.95)} }
   .card {
     background: linear-gradient(#22406b, #16263f); border: 1px solid rgba(255,255,255,.25);
     border-radius: 20px; padding: 34px 44px; text-align: center; max-width: 520px;
@@ -78,6 +115,11 @@
   <div class="pill" id="score">Score: <b>0</b></div>
   <div class="pill" id="timer">Time: <b>0:00</b></div>
   <div class="pill" id="mistakes">Misses: <b>0</b></div>
+</div>
+
+<div id="progressWrap" aria-hidden="true">
+  <div id="progressTrack"><div id="progressFill"></div></div>
+  <div id="dots"></div>
 </div>
 
 <div id="board">
@@ -302,7 +344,7 @@ function tone(freq, dur, type, vol, when){
   }catch(e){ /* sound is optional */ }
 }
 const sfx = {
-  found(){ tone(880,.14,'sine',.18); tone(1318,.22,'sine',.16,.09); },
+  found(){ const k = Math.pow(1.059, Math.min(7, found.size)); tone(880*k,.14,'sine',.18); tone(1318*k,.22,'sine',.16,.09); },
   miss(){ tone(196,.2,'triangle',.14); },
   hint(){ tone(1174,.16,'sine',.12); tone(1568,.2,'sine',.1,.1); },
   win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.17,i*.13)); },
@@ -313,51 +355,113 @@ let levelIdx = 0, found = new Set(), score = 0, misses = 0, hints = 0;
 let startTime = Date.now(), elapsedBefore = 0, finished = false, timerId = null;
 let cursor = { panel:0, x:280, y:210, show:false };
 let hintMark = null, missMark = null;
+let foundAt = new Map(), particles = [], floaters = [], streak = 0;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function easeOutBack(t){ const c = 1.9; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); }
+function burst(x, y){
+  if(reducedMotion) return;
+  const cols = ['#ffd166','#7bf1a8','#ffffff','#4cc9f0','#ffe66d'];
+  for(let panel=0; panel<2; panel++)
+    for(let i=0;i<16;i++){
+      const a = Math.random()*Math.PI*2, sp = 45 + Math.random()*130;
+      particles.push({ panel, x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 55,
+        life:0, max:.65 + Math.random()*.5, size:2.5 + Math.random()*4,
+        col:cols[i % cols.length], spin:Math.random()*Math.PI });
+    }
+  floaters.push({ x, y:y-18, text:'+100', life:0, max:1.05 });
+}
 const $ = id => document.getElementById(id);
 
 function fmtTime(s){ return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
 function elapsed(){ return elapsedBefore + (finished ? 0 : (Date.now()-startTime)/1000); }
 
-function render(){
+let lastFrame = performance.now();
+function draw(){
+  const now = performance.now(), dt = Math.min(.05, (now-lastFrame)/1000); lastFrame = now;
   const lvl = LEVELS[levelIdx];
   lvl.draw(lctx, 0); lvl.draw(rctx, 1);
+  // identical soft vignette on both panels (never a difference)
+  for(const c of [lctx, rctx]){
+    const g = c.createRadialGradient(W/2,H/2,H*.42, W/2,H/2,H*.95);
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(8,18,34,.20)');
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+  }
   for(const i of found){
     const d = lvl.diffs[i];
+    const t = foundAt.has(i) ? Math.min(1,(now-foundAt.get(i))/450) : 1;
+    const s = reducedMotion ? 1 : Math.max(.05, easeOutBack(t));
     for(const c of [lctx, rctx]){
+      c.save();
+      c.shadowColor = 'rgba(255,209,102,.85)'; c.shadowBlur = t<1 ? 18 : 7;
       c.strokeStyle = '#ffd166'; c.lineWidth = 5;
-      c.beginPath(); c.arc(d.x, d.y, d.r, 0, Math.PI*2); c.stroke();
+      c.beginPath(); c.arc(d.x, d.y, d.r*s, 0, Math.PI*2); c.stroke();
+      c.restore();
       c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
-      c.beginPath(); c.arc(d.x, d.y, d.r+4, 0, Math.PI*2); c.stroke();
-      star(c, d.x + d.r*0.72, d.y - d.r*0.72, 9, '#7bf1a8');
+      c.beginPath(); c.arc(d.x, d.y, (d.r+4)*s, 0, Math.PI*2); c.stroke();
+      star(c, d.x + d.r*0.72*s, d.y - d.r*0.72*s, 9*s, '#7bf1a8');
     }
   }
   if(hintMark){
+    const pulse = reducedMotion ? 0 : Math.sin(now/170)*4.5;
     for(const c of [lctx, rctx]){
+      c.save();
+      c.shadowColor = 'rgba(123,241,168,.9)'; c.shadowBlur = 12;
       c.strokeStyle = 'rgba(123,241,168,.95)'; c.lineWidth = 4; c.setLineDash([8,7]);
-      c.beginPath(); c.arc(hintMark.x, hintMark.y, hintMark.r + 14, 0, Math.PI*2); c.stroke();
-      c.setLineDash([]);
+      c.lineDashOffset = reducedMotion ? 0 : -now/45;
+      c.beginPath(); c.arc(hintMark.x, hintMark.y, hintMark.r + 14 + pulse, 0, Math.PI*2); c.stroke();
+      c.restore(); c.setLineDash([]);
     }
   }
   if(missMark){
-    const c = missMark.panel ? rctx : lctx;
+    const age = missMark.at ? Math.min(1,(now-missMark.at)/650) : 0;
+    const c = missMark.panel ? rctx : lctx, r = 13*(reducedMotion?1:easeOutBack(Math.min(1,age*2.4)));
+    c.save(); c.globalAlpha = 1-age*.55;
     c.strokeStyle = '#ef476f'; c.lineWidth = 5; c.lineCap = 'round';
+    c.shadowColor = 'rgba(239,71,111,.8)'; c.shadowBlur = 10;
     c.beginPath();
-    c.moveTo(missMark.x-13, missMark.y-13); c.lineTo(missMark.x+13, missMark.y+13);
-    c.moveTo(missMark.x+13, missMark.y-13); c.lineTo(missMark.x-13, missMark.y+13);
-    c.stroke();
+    c.moveTo(missMark.x-r, missMark.y-r); c.lineTo(missMark.x+r, missMark.y+r);
+    c.moveTo(missMark.x+r, missMark.y-r); c.lineTo(missMark.x-r, missMark.y+r);
+    c.stroke(); c.restore();
+  }
+  // sparkle particles (additive glow) + floating score
+  particles = particles.filter(p => (p.life += dt) < p.max);
+  for(const p of particles){
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 260*dt; p.vx *= (1-1.6*dt);
+    const c = p.panel ? rctx : lctx, k = 1 - p.life/p.max;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k;
+    c.shadowColor = p.col; c.shadowBlur = 9;
+    star(c, p.x, p.y, p.size*(0.5+k*0.8), p.col);
+    c.restore();
+  }
+  floaters = floaters.filter(f => (f.life += dt) < f.max);
+  for(const f of floaters){
+    for(const c of [lctx, rctx]){
+      c.save(); c.globalAlpha = 1 - f.life/f.max;
+      c.font = '800 24px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'center';
+      c.lineWidth = 5; c.strokeStyle = 'rgba(10,22,40,.85)';
+      const y = f.y - 46*easeOutBack(Math.min(1,f.life/f.max));
+      c.strokeText(f.text, f.x, y); c.fillStyle = '#ffd166'; c.fillText(f.text, f.x, y);
+      c.restore();
+    }
   }
   if(cursor.show){
     const c = cursor.panel ? rctx : lctx;
+    const pulse = reducedMotion ? 0 : Math.sin(now/220)*2.2;
     c.strokeStyle = '#ffffff'; c.lineWidth = 3;
-    c.beginPath(); c.arc(cursor.x, cursor.y, 22, 0, Math.PI*2); c.stroke();
+    c.beginPath(); c.arc(cursor.x, cursor.y, 22+pulse, 0, Math.PI*2); c.stroke();
     c.strokeStyle = '#ffd166';
-    c.beginPath(); c.arc(cursor.x, cursor.y, 26, 0, Math.PI*2); c.stroke();
+    c.beginPath(); c.arc(cursor.x, cursor.y, 26+pulse, 0, Math.PI*2); c.stroke();
     circle(c, cursor.x, cursor.y, 3, '#ffd166');
   }
   left.classList.toggle('active', cursor.show && cursor.panel === 0);
   right.classList.toggle('active', cursor.show && cursor.panel === 1);
-  updateHud();
 }
+function render(){ draw(); updateHud(); }
+(function loop(){
+  if(particles.length || floaters.length || hintMark || missMark || cursor.show ||
+     [...foundAt.values()].some(t => performance.now()-t < 470)) draw();
+  requestAnimationFrame(loop);
+})();
 
 function updateHud(){
   const lvl = LEVELS[levelIdx], total = lvl.diffs.length;
@@ -367,14 +471,23 @@ function updateHud(){
   $('score').innerHTML = 'Score: <b>' + score + '</b>';
   $('timer').innerHTML = 'Time: <b>' + fmtTime(elapsed()) + '</b>';
   $('mistakes').innerHTML = 'Misses: <b>' + misses + '</b>';
+  $('progressFill').style.width = (found.size/total*100) + '%';
+  $('dots').innerHTML = lvl.diffs.map((d,i)=>'<span class="' + (found.has(i)?'on':'') + '">●</span>').join('');
   document.querySelectorAll('#levels button').forEach((b,i)=>b.classList.toggle('current', i===levelIdx));
 }
 
-function message(t){ $('message').textContent = t; }
+function message(t){
+  const m = $('message'); m.textContent = t;
+  m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+}
+function popPill(id){ const p = $(id); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
 
 function startLevel(i, keepScore){
-  levelIdx = i; found = new Set(); misses = 0; hints = 0;
+  levelIdx = i; found = new Set(); misses = 0; hints = 0; streak = 0;
   hintMark = null; missMark = null; finished = false;
+  foundAt = new Map(); particles = []; floaters = [];
+  const board = $('board');
+  board.classList.remove('enter','shake'); void board.offsetWidth; board.classList.add('enter');
   if(!keepScore) score = 0;
   elapsedBefore = 0; startTime = Date.now();
   $('nextBtn').disabled = true;
@@ -390,15 +503,20 @@ function guess(x, y, panel){
     if(found.has(i)) continue;
     const d = lvl.diffs[i];
     if(Math.hypot(x-d.x, y-d.y) <= d.r + 8){
-      found.add(i); hintMark = null; missMark = null;
-      score += 100; sfx.found();
-      message('✔ Found: ' + d.label + '! ' + (lvl.diffs.length - found.size) + ' to go.');
+      found.add(i); foundAt.set(i, performance.now());
+      hintMark = null; missMark = null; streak++;
+      score += 100; burst(d.x, d.y); sfx.found();
+      message('✔ Found: ' + d.label + '!' + (streak >= 3 ? ' 🔥 ' + streak + ' in a row!' : '') +
+              ' ' + (lvl.diffs.length - found.size) + ' to go.');
+      popPill('score'); popPill('remaining');
       if(found.size === lvl.diffs.length) completeLevel();
       render(); return;
     }
   }
-  misses++; score = Math.max(0, score - 15); sfx.miss();
-  missMark = { x, y, panel };
+  misses++; streak = 0; score = Math.max(0, score - 15); sfx.miss();
+  missMark = { x, y, panel, at: performance.now() };
+  const board = $('board');
+  board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
   message('✘ Not there — keep looking!');
   render();
   setTimeout(()=>{ missMark = null; render(); }, 650);
@@ -483,16 +601,16 @@ if(shot === 'play'){
   elapsedBefore = 74; startTime = Date.now();
   cursor = { panel:1, x:448, y:320, show:true };
   message('✔ Found: lantern colour! 5 to go.');
-  render();
+  foundAt.set(3, performance.now()); burst(448, 320); render();
 } else if(shot === 'end'){
   levelIdx = 2; found = new Set([3, 4, 5]);
   score = 570; misses = 2; elapsedBefore = 96; startTime = Date.now();
   message('✔ Found: scarf colour! 5 to go.');
-  render();
+  foundAt.set(5, performance.now()); burst(108, 342); render();
 } else if(shot === 'start'){
   found = new Set([2, 4]); score = 200; elapsedBefore = 41; startTime = Date.now();
-  message('Find all 7 differences in Harbor Dawn!');
-  render();
+  message('✔ Found: red buoy! 5 to go.');
+  foundAt.set(4, performance.now()); burst(120, 352); render();
 }
 </script>
 </body>
