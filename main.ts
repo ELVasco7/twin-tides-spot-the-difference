@@ -12,6 +12,10 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// Twin Tides entrypoint: hands in the spot-the-difference game under game/ plus its screenshots.
+const ENTRY_TITLE = 'Twin Tides';
+console.log(`Packing ${ENTRY_TITLE} for the make.fun spot-the-difference bounty...`);
+
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
