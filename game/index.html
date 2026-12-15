@@ -135,11 +135,12 @@
   <button id="nextBtn" disabled>Next level →</button>
 </div>
 <div id="levels"></div>
+<div id="levels2" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center"></div>
 
 <p id="help">
   Click a difference on either picture. Keyboard: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move the ring,
   <kbd>Tab</kbd> switch picture, <kbd>Enter</kbd> mark, <kbd>H</kbd> hint, <kbd>R</kbd> restart.
-  Wrong clicks cost 15 points. Find them all for a time bonus!
+  Hold the mouse (or press <kbd>Z</kbd>) for a magnifier. Wrong clicks cost points. Pick Relaxed / Normal / Blitz for different scoring and time bonuses — clear all 5 levels for your final title!
 </p>
 
 <div id="overlay"><div class="card">
@@ -312,6 +313,98 @@ function drawCabin(c, v){
   bird(330,70); if(v) bird(376,96);                           // diff 8: extra bird
 }
 
+function drawStation(c, v){
+  rect(c,0,0,W,420,grad(c,0,420,[[0,'#141c33'],[0.55,'#232c4a'],[1,'#2e2a44']]));
+  const stars=[[36,34],[130,22],[240,44],[360,26],[470,40],[530,70],[90,80]];
+  for(const [x,y] of stars) star(c,x,y,4.5,'#ffe9a8');
+  circle(c,512,52,24,'#f7ead1'); circle(c,500,44,20,'#18203c');
+  // station building + clock tower
+  rect(c,150,120,260,150,'#3d3358');
+  tri(c,138,122,422,122,280,66,'#2a2342');
+  rect(c,258,44,44,86,'#463a66'); tri(c,250,46,310,46,280,14,'#2a2342');
+  circle(c,280,86,17,'#f7ead1');
+  line(c,280,86,280,74,'#264653',3);
+  line(c,280,86, v? 270:290, v? 92:90,'#264653',3);           // diff 1: clock hands
+  // arched windows
+  for(let i=0;i<4;i++){ const x=172+i*62;
+    rect(c,x,160,36,64, (i===2&&v)? '#8fd0ff':'#ffd98a');
+    ellipse(c,x+18,160,18,14,(i===2&&v)? '#8fd0ff':'#ffd98a');
+    line(c,x+18,146,x+18,224,'#2a2342',3);
+  }                                                            // diff 2: window colour
+  rect(c,258,224,44,46,'#241d3d'); circle(c,294,248,3.5,'#ffd166');
+  // sign
+  rect(c,196,128,168,26,'#f1faee');
+  c.fillStyle='#264653'; c.font='bold 17px sans-serif'; c.textAlign='center';
+  c.fillText(v? 'LAST TRAIN' : 'NIGHT LINE',280,147);         // diff 3: sign text
+  // platform + lamps
+  rect(c,0,270,W,34,'#4a4266'); rect(c,0,270,W,6,'#ffd166');
+  const lamp=(x)=>{ line(c,x,270,x,206,'#1c1830',5); circle(c,x,198,10,'#ffe9a8'); circle(c,x,198,19,'rgba(255,220,150,.20)'); };
+  lamp(56); lamp(504);
+  if(!v) lamp(120);                                            // diff 4: third lamp gone
+  // train
+  rect(c,300,300,240,64,'#37507a'); rect(c,300,300,240,12,'#4cc9f0');
+  for(let i=0;i<5;i++) rect(c,314+i*46,322,32,24,'#cfeaff');
+  rect(c,300,352,240,12,'#26405f');
+  circle(c,340,374,13,'#1c1830'); circle(c,420,374,13,'#1c1830'); circle(c,500,374,13,'#1c1830');
+  if(v) star(c,528,332,11,'#ffd166');                          // diff 5: train star appears
+  // luggage + bench + cat
+  rect(c,66,330,44,34, v? '#06d6a0':'#e63946'); rect(c,80,318,16,12,'#264653'); // diff 6 suitcase
+  rect(c,128,344,64,8,'#6d4c2f'); rect(c,134,352,8,20,'#4a3226'); rect(c,178,352,8,20,'#4a3226');
+  ellipse(c,160,336,17,9,'#2b2b3a'); circle(c,176,328,9,'#2b2b3a');
+  tri(c,170,322,173,312,179,320,'#2b2b3a'); tri(c,179,320,186,312,187,323,'#2b2b3a');
+  circle(c,179,327,2,'#7bf1a8');
+  if(v) rect(c,168,316,12,6,'#ffd166');                        // diff 7: cat collar
+  // tracks foreground
+  rect(c,0,386,W,34,'#1a1630');
+  line(c,0,394,560,394,'#9aa7bd',4); line(c,0,410,560,410,'#9aa7bd',4);
+  for(let x=8;x<560;x+=34) rect(c,x,388,16,28,'#33291f');
+  if(!v){ circle(c,238,402,9,'#ef476f'); rect(c,234,388,8,7,'#264653'); } // diff 8: signal light gone
+}
+
+function drawPark(c, v){
+  rect(c,0,0,W,260,grad(c,0,260,[[0,'#ffb26b'],[0.6,'#ffd9a0'],[1,'#fff0d6']]));
+  circle(c,96,196,40,'#ff8c42'); circle(c,96,196,58,'rgba(255,140,66,.30)');
+  cloud(c,300,58,0.95,'#fff3e2'); cloud(c,468,92,0.75,'#ffe9d2');
+  // skyline
+  const bld=[[0,150,54],[60,118,44],[112,164,60],[392,132,50],[448,104,42],[496,148,64]];
+  for(const [x,y,w] of bld){ rect(c,x,y,w,260-y,'#7a5a7e');
+    for(let wy=y+14;wy<246;wy+=24) for(let wx=x+8;wx<x+w-10;wx+=18) rect(c,wx,wy,9,12,'#ffd98a'); }
+  if(v) star(c,470,88,10,'#ffe66d');                           // diff 1: rooftop star
+  // lawn + path
+  rect(c,0,260,W,160,grad(c,260,420,[[0,'#5aa469'],[1,'#3e7d4e']]));
+  tri(c,236,420,324,420,292,260,268,260,'#e8d8b0');
+  // pond
+  ellipse(c,452,366,86,34,'#7fc8d8'); ellipse(c,452,360,70,24,'#a5dde8');
+  ellipse(c,428,362,16,9,'#ffffff'); circle(c,444,354,8,'#ffffff'); tri(c,450,354,462,357,450,360,'#f4842c');
+  if(!v){ ellipse(c,486,374,13,7,'#ffffff'); circle(c,498,368,6,'#ffffff'); } // diff 2: duckling gone
+  // big tree + swing
+  rect(c,140,268,18,86,'#6d4c2f');
+  circle(c,149,232,54,'#2d6a4f'); circle(c,106,256,36,'#35916a'); circle(c,194,254,38,'#40916c');
+  circle(c,120,224,7,'#e63946'); circle(c,172,246,7,'#e63946');
+  if(!v) circle(c,150,200,7,'#e63946');                        // diff 3: apple gone
+  line(c,196,268,210,322,'#8a5a33',3); line(c,232,262,226,322,'#8a5a33',3);
+  rect(c,204,322,30,7, v? '#3a86ff':'#b23a48');                // diff 4: swing seat colour
+  // bench, lamp, flowers
+  rect(c,286,330,76,9,'#7a4a21'); rect(c,286,312,76,8,'#96603a');
+  rect(c,294,339,8,24,'#4a3226'); rect(c,346,339,8,24,'#4a3226');
+  line(c,398,344,398,282,'#264653',5); circle(c,398,274,10,'#ffe9a8'); circle(c,398,274,18,'rgba(255,220,150,.25)');
+  const flower=(x,y,col)=>{ for(let i=0;i<5;i++){ const a=i*Math.PI*2/5; circle(c,x+Math.cos(a)*6,y+Math.sin(a)*6,5,col);} circle(c,x,y,4,'#ffd166'); };
+  flower(60,382,'#ef476f'); flower(96,398,'#f78c6b'); flower(240,392,'#c77dff');
+  if(v) flower(160,398,'#4cc9f0');                             // diff 5: extra flower
+  // kite + birds + picnic
+  tri(c,330,84,356,116,330,148,304,116,'#e63946');
+  tri(c,330,84,356,116,330,116,'#ffd166');
+  c.strokeStyle='rgba(38,70,83,.7)'; c.lineWidth=2; c.beginPath();
+  c.moveTo(330,148); c.quadraticCurveTo(312,196,338,238); c.stroke();
+  if(v) star(c,330,116,9,'#ffffff');                           // diff 6: kite star
+  const bird=(x,y)=>{ c.strokeStyle='#5a3d5e'; c.lineWidth=3; c.beginPath(); c.arc(x-8,y,8,Math.PI*1.15,Math.PI*1.85); c.stroke(); c.beginPath(); c.arc(x+8,y,8,Math.PI*1.15,Math.PI*1.85); c.stroke(); };
+  bird(196,72); if(!v) bird(244,102);                          // diff 7: bird gone
+  rect(c,36,318,74,40,'#f1faee');
+  for(let i=0;i<4;i++) rect(c,36+i*19,318,9,40,'rgba(230,57,70,.55)');
+  circle(c,58,334,11,'#c98f4e'); rect(c,80,326,20,16,'#457b9d');
+  if(v) circle(c,96,318,9,'#ffd166');                          // diff 8: picnic melon appears
+}
+
 const LEVELS = [
   { name:'Harbor Dawn', draw:drawHarbor, diffs:[
     {x:499,y:187,r:30,label:'lighthouse stripe'}, {x:126,y:288,r:34,label:'small sail'},
@@ -328,6 +421,16 @@ const LEVELS = [
     {x:358,y:152,r:28,label:'smoke puff'}, {x:281,y:333,r:34,label:'door colour'},
     {x:280,y:238,r:26,label:'gable star'}, {x:108,y:342,r:28,label:'scarf colour'},
     {x:421,y:336,r:36,label:'sled'}, {x:376,y:96,r:26,label:'extra bird'} ]},
+  { name:'Night Station', draw:drawStation, diffs:[
+    {x:280,y:86,r:26,label:'clock hands'}, {x:314,y:190,r:34,label:'window colour'},
+    {x:280,y:141,r:42,label:'sign text'}, {x:120,y:230,r:34,label:'third lamp'},
+    {x:528,y:332,r:26,label:'train star'}, {x:88,y:340,r:32,label:'suitcase colour'},
+    {x:174,y:322,r:24,label:'cat collar'}, {x:238,y:400,r:26,label:'signal light'} ]},
+  { name:'Sunset Park', draw:drawPark, diffs:[
+    {x:470,y:88,r:24,label:'rooftop star'}, {x:490,y:370,r:28,label:'duckling'},
+    {x:150,y:200,r:24,label:'apple'}, {x:219,y:322,r:28,label:'swing colour'},
+    {x:160,y:398,r:24,label:'extra flower'}, {x:330,y:116,r:30,label:'kite star'},
+    {x:244,y:102,r:26,label:'second bird'}, {x:96,y:318,r:24,label:'picnic melon'} ]},
 ];
 
 /* ---------- sound (synthesised, no files) ---------- */
@@ -344,7 +447,9 @@ function tone(freq, dur, type, vol, when){
   }catch(e){ /* sound is optional */ }
 }
 const sfx = {
-  found(){ const k = Math.pow(1.059, Math.min(7, found.size)); tone(880*k,.14,'sine',.18); tone(1318*k,.22,'sine',.16,.09); },
+  found(){ const scale=[523,587,659,784,880,1046,1174,1318,1568];
+    const n = scale[Math.min(scale.length-1, found.size-1)];
+    tone(n,.22,'triangle',.2); tone(n*2,.3,'sine',.1,.07); },
   miss(){ tone(196,.2,'triangle',.14); },
   hint(){ tone(1174,.16,'sine',.12); tone(1568,.2,'sine',.1,.1); },
   win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.17,i*.13)); },
@@ -352,13 +457,20 @@ const sfx = {
 
 /* ---------- game state ---------- */
 let levelIdx = 0, found = new Set(), score = 0, misses = 0, hints = 0;
+const DIFFICULTY = {
+  relaxed:{ label:'Relaxed', mult:1,   miss:5,  hint:15, bonusBase:450, bonusDecay:1 },
+  normal: { label:'Normal',  mult:1.5, miss:15, hint:30, bonusBase:300, bonusDecay:2 },
+  blitz:  { label:'Blitz',   mult:2,   miss:25, hint:50, bonusBase:300, bonusDecay:5 },
+};
+let difficulty = DIFFICULTY.normal;
+let results = [], levelStartScore = 0;
 let startTime = Date.now(), elapsedBefore = 0, finished = false, timerId = null;
 let cursor = { panel:0, x:280, y:210, show:false };
 let hintMark = null, missMark = null;
 let foundAt = new Map(), particles = [], floaters = [], streak = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function easeOutBack(t){ const c = 1.9; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); }
-function burst(x, y){
+function burst(x, y, pts){
   if(reducedMotion) return;
   const cols = ['#ffd166','#7bf1a8','#ffffff','#4cc9f0','#ffe66d'];
   for(let panel=0; panel<2; panel++)
@@ -368,9 +480,12 @@ function burst(x, y){
         life:0, max:.65 + Math.random()*.5, size:2.5 + Math.random()*4,
         col:cols[i % cols.length], spin:Math.random()*Math.PI });
     }
-  floaters.push({ x, y:y-18, text:'+100', life:0, max:1.05 });
+  floaters.push({ x, y:y-18, text:'+' + (pts || 100), life:0, max:1.05 });
 }
 const $ = id => document.getElementById(id);
+let zoom = { active:false, x:280, y:210 };
+const sceneBuf = [document.createElement('canvas'), document.createElement('canvas')];
+sceneBuf.forEach(cv => { cv.width = W; cv.height = H; });
 
 function fmtTime(s){ return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
 function elapsed(){ return elapsedBefore + (finished ? 0 : (Date.now()-startTime)/1000); }
@@ -379,13 +494,14 @@ let lastFrame = performance.now();
 function draw(){
   const now = performance.now(), dt = Math.min(.05, (now-lastFrame)/1000); lastFrame = now;
   const lvl = LEVELS[levelIdx];
-  lvl.draw(lctx, 0); lvl.draw(rctx, 1);
-  // identical soft vignette on both panels (never a difference)
-  for(const c of [lctx, rctx]){
-    const g = c.createRadialGradient(W/2,H/2,H*.42, W/2,H/2,H*.95);
+  for(let v=0; v<2; v++){
+    const bc = sceneBuf[v].getContext('2d');
+    lvl.draw(bc, v);
+    const g = bc.createRadialGradient(W/2,H/2,H*.42, W/2,H/2,H*.95);
     g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(8,18,34,.20)');
-    c.fillStyle = g; c.fillRect(0,0,W,H);
+    bc.fillStyle = g; bc.fillRect(0,0,W,H);
   }
+  lctx.drawImage(sceneBuf[0],0,0); rctx.drawImage(sceneBuf[1],0,0);
   for(const i of found){
     const d = lvl.diffs[i];
     const t = foundAt.has(i) ? Math.min(1,(now-foundAt.get(i))/450) : 1;
@@ -453,12 +569,29 @@ function draw(){
     c.beginPath(); c.arc(cursor.x, cursor.y, 26+pulse, 0, Math.PI*2); c.stroke();
     circle(c, cursor.x, cursor.y, 3, '#ffd166');
   }
+  if(zoom.active){
+    const R = 92, S = 2.2;
+    [lctx, rctx].forEach((c, v) => {
+      c.save();
+      c.beginPath(); c.arc(zoom.x, zoom.y, R, 0, Math.PI*2); c.clip();
+      c.drawImage(sceneBuf[v], zoom.x - R/S, zoom.y - R/S, 2*R/S, 2*R/S, zoom.x - R, zoom.y - R, 2*R, 2*R);
+      c.restore();
+      c.save();
+      c.shadowColor = 'rgba(255,209,102,.8)'; c.shadowBlur = 14;
+      c.strokeStyle = '#ffd166'; c.lineWidth = 5;
+      c.beginPath(); c.arc(zoom.x, zoom.y, R, 0, Math.PI*2); c.stroke();
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
+      c.beginPath(); c.arc(zoom.x, zoom.y, R+4, 0, Math.PI*2); c.stroke();
+      circle(c, zoom.x, zoom.y, 3, '#ffd166');
+    });
+  }
   left.classList.toggle('active', cursor.show && cursor.panel === 0);
   right.classList.toggle('active', cursor.show && cursor.panel === 1);
 }
 function render(){ draw(); updateHud(); }
 (function loop(){
-  if(particles.length || floaters.length || hintMark || missMark || cursor.show ||
+  if(particles.length || floaters.length || hintMark || missMark || cursor.show || zoom.active ||
      [...foundAt.values()].some(t => performance.now()-t < 470)) draw();
   requestAnimationFrame(loop);
 })();
@@ -488,7 +621,8 @@ function startLevel(i, keepScore){
   foundAt = new Map(); particles = []; floaters = [];
   const board = $('board');
   board.classList.remove('enter','shake'); void board.offsetWidth; board.classList.add('enter');
-  if(!keepScore) score = 0;
+  if(!keepScore){ score = 0; results = []; }
+  levelStartScore = score;
   elapsedBefore = 0; startTime = Date.now();
   $('nextBtn').disabled = true;
   $('overlay').classList.remove('show');
@@ -505,7 +639,7 @@ function guess(x, y, panel){
     if(Math.hypot(x-d.x, y-d.y) <= d.r + 8){
       found.add(i); foundAt.set(i, performance.now());
       hintMark = null; missMark = null; streak++;
-      score += 100; burst(d.x, d.y); sfx.found();
+      const pts = Math.round(100 * difficulty.mult); score += pts; burst(d.x, d.y, pts); sfx.found();
       message('✔ Found: ' + d.label + '!' + (streak >= 3 ? ' 🔥 ' + streak + ' in a row!' : '') +
               ' ' + (lvl.diffs.length - found.size) + ' to go.');
       popPill('score'); popPill('remaining');
@@ -513,7 +647,7 @@ function guess(x, y, panel){
       render(); return;
     }
   }
-  misses++; streak = 0; score = Math.max(0, score - 15); sfx.miss();
+  misses++; streak = 0; score = Math.max(0, score - difficulty.miss); sfx.miss();
   missMark = { x, y, panel, at: performance.now() };
   const board = $('board');
   board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
@@ -525,7 +659,7 @@ function guess(x, y, panel){
 function completeLevel(){
   finished = true;
   const secs = Math.round(elapsed());
-  const bonus = Math.max(0, 300 - secs * 2);
+  const bonus = Math.max(0, Math.round((difficulty.bonusBase - secs * difficulty.bonusDecay) * difficulty.mult));
   score += bonus; sfx.win();
   $('nextBtn').disabled = levelIdx >= LEVELS.length - 1;
   const stars = misses === 0 && hints === 0 ? 3 : (misses <= 3 ? 2 : 1);
@@ -534,6 +668,19 @@ function completeLevel(){
   $('overlayText').textContent =
     'All ' + LEVELS[levelIdx].diffs.length + ' differences found in ' + fmtTime(secs) +
     ' with ' + misses + ' misses. Time bonus +' + bonus + '. Total score: ' + score + '.';
+  results[levelIdx] = { name:LEVELS[levelIdx].name, stars, secs, misses,
+                        pts: score - levelStartScore };
+  if(levelIdx >= LEVELS.length - 1){
+    const totalStars = results.reduce((a,r)=>a+(r?r.stars:0),0);
+    const title = totalStars >= 14 ? '👑 Eagle Eye' : totalStars >= 11 ? '🦅 Sharp Spotter'
+                : totalStars >= 8 ? '🔍 Keen Observer' : '🌱 Budding Lookout';
+    $('stars').textContent = title;
+    $('overlayText').innerHTML =
+      results.map((r,i)=> r ? (i+1) + '. ' + r.name + ' — ' + '★'.repeat(r.stars) + '☆'.repeat(3-r.stars) +
+        ' · ' + fmtTime(r.secs) + ' · ' + r.misses + ' misses · +' + r.pts : '').join('<br>') +
+      '<br><b>Total: ' + totalStars + ' / ' + (LEVELS.length*3) + ' stars · Score ' + score +
+      ' (' + difficulty.label + ')</b>';
+  }
   $('overlayBtn').textContent = levelIdx >= LEVELS.length - 1 ? 'Play again' : 'Next level →';
   setTimeout(()=>$('overlay').classList.add('show'), 700);
   message('🎉 Level complete! Time bonus +' + bonus + '.');
@@ -545,7 +692,7 @@ function useHint(){
   const rest = lvl.diffs.map((d,i)=>i).filter(i=>!found.has(i));
   if(!rest.length) return;
   const d = lvl.diffs[rest[Math.floor(Math.random()*rest.length)]];
-  hints++; score = Math.max(0, score - 30); sfx.hint();
+  hints++; score = Math.max(0, score - difficulty.hint); sfx.hint();
   hintMark = d;
   message('💡 Hint: look near the dashed ring…');
   render();
@@ -557,8 +704,22 @@ function canvasPos(ev, canvas){
   const r = canvas.getBoundingClientRect();
   return { x:(ev.clientX - r.left) * W / r.width, y:(ev.clientY - r.top) * H / r.height };
 }
-left.addEventListener('click', ev => { const p = canvasPos(ev, left); guess(p.x, p.y, 0); });
-right.addEventListener('click', ev => { const p = canvasPos(ev, right); guess(p.x, p.y, 1); });
+let suppressClick = false, holdTimer = null;
+function bindZoom(canvas){
+  canvas.addEventListener('mousedown', ev => {
+    const p = canvasPos(ev, canvas); zoom.x = p.x; zoom.y = p.y;
+    holdTimer = setTimeout(() => { zoom.active = true; suppressClick = true; render(); }, 220);
+  });
+  canvas.addEventListener('mousemove', ev => {
+    const p = canvasPos(ev, canvas); zoom.x = p.x; zoom.y = p.y;
+    if(zoom.active) render();
+  });
+  canvas.addEventListener('mouseup', () => { clearTimeout(holdTimer); if(zoom.active){ zoom.active = false; render(); } });
+  canvas.addEventListener('mouseleave', () => { clearTimeout(holdTimer); if(zoom.active){ zoom.active = false; render(); } });
+}
+bindZoom(left); bindZoom(right);
+left.addEventListener('click', ev => { if(suppressClick){ suppressClick = false; return; } const p = canvasPos(ev, left); guess(p.x, p.y, 0); });
+right.addEventListener('click', ev => { if(suppressClick){ suppressClick = false; return; } const p = canvasPos(ev, right); guess(p.x, p.y, 1); });
 
 document.addEventListener('keydown', ev => {
   const step = ev.shiftKey ? 36 : 14;
@@ -573,16 +734,35 @@ document.addEventListener('keydown', ev => {
     cursor.show = true; cursor.panel = 1 - cursor.panel; ev.preventDefault(); render();
   } else if(ev.key === 'Enter' || ev.key === ' '){
     if(cursor.show){ guess(cursor.x, cursor.y, cursor.panel); ev.preventDefault(); }
+  } else if(ev.key === 'z' || ev.key === 'Z'){
+    zoom.active = !zoom.active;
+    if(cursor.show){ zoom.x = cursor.x; zoom.y = cursor.y; }
+    render();
   } else if(ev.key === 'h' || ev.key === 'H'){ useHint(); }
   else if(ev.key === 'r' || ev.key === 'R'){ startLevel(levelIdx, true); }
 });
 
+$('hintBtn').textContent = '💡 Hint (−' + difficulty.hint + ')';
 $('hintBtn').addEventListener('click', useHint);
 $('restartBtn').addEventListener('click', () => startLevel(levelIdx, true));
 $('nextBtn').addEventListener('click', () => { if(levelIdx < LEVELS.length-1) startLevel(levelIdx+1, true); });
 $('overlayBtn').addEventListener('click', () => {
   $('overlay').classList.remove('show');
   startLevel(levelIdx >= LEVELS.length-1 ? 0 : levelIdx+1, levelIdx < LEVELS.length-1);
+});
+Object.entries(DIFFICULTY).forEach(([key, d]) => {
+  const b = document.createElement('button');
+  b.textContent = d.label; b.className = 'secondary'; b.dataset.diff = key;
+  if(d === difficulty) b.classList.add('current');
+  b.style.padding = '7px 16px'; b.style.fontSize = '14px';
+  b.addEventListener('click', () => {
+    difficulty = d;
+    document.querySelectorAll('#levels2 button').forEach(x=>x.classList.toggle('current', x.dataset.diff === key));
+    $('hintBtn').textContent = '💡 Hint (−' + d.hint + ')';
+    startLevel(0, false);
+    message(d.label + ' mode — score ×' + d.mult + ', miss −' + d.miss + '. Good luck!');
+  });
+  $('levels2').appendChild(b);
 });
 LEVELS.forEach((lvl, i) => {
   const b = document.createElement('button');
@@ -607,6 +787,17 @@ if(shot === 'play'){
   score = 570; misses = 2; elapsedBefore = 96; startTime = Date.now();
   message('✔ Found: scarf colour! 5 to go.');
   foundAt.set(5, performance.now()); burst(108, 342); render();
+} else if(shot === 'station'){
+  levelIdx = 3; found = new Set([2, 5]); score = 740; misses = 1;
+  elapsedBefore = 58; startTime = Date.now();
+  zoom = { active:true, x:280, y:141 };
+  message('✔ Found: sign text! 6 to go.');
+  foundAt.set(2, performance.now()); burst(280, 141, 150); render();
+} else if(shot === 'park'){
+  levelIdx = 4; found = new Set([3, 5]); score = 980; misses = 2;
+  elapsedBefore = 66; startTime = Date.now();
+  message('✔ Found: kite star! 6 to go.');
+  foundAt.set(5, performance.now()); burst(330, 116, 150); render();
 } else if(shot === 'start'){
   found = new Set([2, 4]); score = 200; elapsedBefore = 41; startTime = Date.now();
   message('✔ Found: red buoy! 5 to go.');
